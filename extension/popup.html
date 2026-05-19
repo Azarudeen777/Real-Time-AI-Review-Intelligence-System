@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Review Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      width: 440px;
+      min-height: 300px;
+      max-height: 640px;
+      overflow-y: auto;
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      background: linear-gradient(140deg, #0f0c29 0%, #302b63 55%, #24243e 100%);
+      color: #e0e0e0;
+    }
+
+    /* ── Header ──────────────────────────────────────────────────────────── */
+    .header {
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      background: linear-gradient(140deg, #0f0c29 0%, #302b63 100%);
+      z-index: 10;
+    }
+    .header-icon { font-size: 22px; }
+    .header h1 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.2px;
+    }
+    .header .version {
+      font-size: 10px;
+      background: rgba(124,77,255,0.25);
+      color: #b388ff;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: auto;
+    }
+
+    /* ── Place Info ───────────────────────────────────────────────────────── */
+    .place-info {
+      padding: 14px 18px;
+      background: rgba(255,255,255,0.04);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .place-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .place-meta { font-size: 11px; color: #9e9e9e; }
+    .place-meta .count { color: #7c4dff; font-weight: 600; }
+
+    /* ── Not on Maps ─────────────────────────────────────────────────────── */
+    .not-maps { padding: 40px 18px; text-align: center; }
+    .not-maps .icon { font-size: 48px; margin-bottom: 12px; }
+    .not-maps p { font-size: 13px; color: #9e9e9e; line-height: 1.5; }
+    .not-maps a { color: #7c4dff; text-decoration: none; }
+
+    /* ── Controls ─────────────────────────────────────────────────────────── */
+    .controls { padding: 12px 18px; }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .slider-row label { font-size: 12px; color: #9e9e9e; min-width: 88px; }
+    .slider-row input[type=range] { flex: 1; accent-color: #7c4dff; }
+    .slider-row .val {
+      font-size: 13px;
+      font-weight: 600;
+      color: #7c4dff;
+      min-width: 32px;
+      text-align: right;
+    }
+
+    .analyze-btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #7c4dff, #e040fb);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+      letter-spacing: 0.3px;
+    }
+    .analyze-btn:hover:not(:disabled) { opacity: 0.88; transform: scale(1.01); }
+    .analyze-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    /* ── Progress ─────────────────────────────────────────────────────────── */
+    .progress-section { padding: 12px 18px; display: none; }
+    .progress-section.active { display: block; }
+
+    .progress-bar-bg {
+      height: 6px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #7c4dff, #e040fb);
+      border-radius: 3px;
+      transition: width 0.35s ease;
+      width: 0%;
+    }
+    .progress-label { font-size: 11px; color: #b0b0b0; }
+    .progress-label .emoji { margin-right: 4px; }
+
+    /* ── Error ────────────────────────────────────────────────────────────── */
+    .error-box {
+      padding: 10px 14px;
+      margin: 10px 18px;
+      background: rgba(255,23,68,0.1);
+      border: 1px solid rgba(255,23,68,0.25);
+      border-radius: 10px;
+      color: #ff5252;
+      font-size: 12px;
+      line-height: 1.5;
+      display: none;
+    }
+    .error-box.active { display: block; }
+
+    /* ── Results ──────────────────────────────────────────────────────────── */
+    .results-section { padding: 0 18px 14px; display: none; }
+    .results-section.active { display: block; }
+
+    /* Summary cards: 4 per row using auto-fill */
+    .summary-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .summary-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 9px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .summary-card .label {
+      font-size: 8px;
+      color: #9e9e9e;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      margin-bottom: 4px;
+    }
+    .summary-card .value { font-size: 18px; font-weight: 800; }
+
+    /* Sentiment bar */
+    .sent-bar-wrap { margin-bottom: 10px; }
+    .sent-bar {
+      height: 5px;
+      border-radius: 3px;
+      overflow: hidden;
+      display: flex;
+      margin-bottom: 4px;
+      background: rgba(255,255,255,0.08);
+    }
+    .sent-bar-seg { height: 100%; transition: width 0.4s ease; }
+    .sent-bar-seg.pos  { background: #00e676; }
+    .sent-bar-seg.neut { background: #ffd600; }
+    .sent-bar-seg.neg  { background: #ff1744; }
+    .sent-bar-labels {
+      display: flex;
+      gap: 10px;
+      font-size: 10px;
+      color: #9e9e9e;
+    }
+
+    /* Severity badge */
+    .severity-alert {
+      padding: 9px 12px;
+      border-radius: 9px;
+      margin-bottom: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .severity-alert.low      { background:rgba(0,230,118,0.1); color:#69f0ae; border-left:3px solid #00e676; }
+    .severity-alert.medium   { background:rgba(255,214,0,0.1); color:#ffd600; border-left:3px solid #ffd600; }
+    .severity-alert.high     { background:rgba(255,109,0,0.1); color:#ff9100; border-left:3px solid #ff6d00; }
+    .severity-alert.critical { background:rgba(255,23,68,0.1); color:#ff5252; border-left:3px solid #ff1744; }
+
+    /* ── Aspect Breakdown ────────────────────────────────────────────────── */
+    .aspects-section { margin-bottom: 12px; display: none; }
+    .aspects-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #b388ff;
+      margin-bottom: 6px;
+      letter-spacing: 0.3px;
+    }
+    .aspects-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .aspect-chip {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .aspect-chip.pos { border-color: rgba(0,230,118,0.3); }
+    .aspect-chip.neg { border-color: rgba(255,23,68,0.3); }
+    .asp-name { font-weight: 600; color: #e0e0e0; }
+    .asp-bar {
+      width: 40px;
+      height: 4px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 2px;
+      overflow: hidden;
+      display: flex;
+      position: relative;
+    }
+    .asp-pos { background: #00e676; height: 100%; }
+    .asp-neg { background: #ff1744; height: 100%; }
+    .asp-stat { font-size: 9px; color: #9e9e9e; white-space: nowrap; }
+
+    /* ── Review list ──────────────────────────────────────────────────────── */
+    .review-list { max-height: 240px; overflow-y: auto; }
+    .review-item {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 8px;
+      padding: 9px 11px;
+      margin-bottom: 7px;
+      border-left: 3px solid #7c4dff;
+      transition: background 0.18s;
+    }
+    .review-item:hover { background: rgba(255,255,255,0.07); }
+    .review-item.negative { border-left-color: #ff1744; }
+    .review-item.positive { border-left-color: #00e676; }
+    .review-item.neutral  { border-left-color: #ffd600; }
+
+    .review-item .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .review-item .name { font-size: 11px; font-weight: 600; color: #e0e0e0; }
+    .review-item .stars { font-size: 10px; color: #ffd600; }
+    .review-item .rev-time { font-size: 9px; color: #757575; margin-bottom: 4px; }
+    .review-item .text {
+      font-size: 11px;
+      color: #b0b0b0;
+      line-height: 1.4;
+      margin-bottom: 5px;
+    }
+    .review-item .tags { display: flex; flex-wrap: wrap; gap: 3px; }
+
+    .tag {
+      font-size: 9px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .tag.positive  { background: rgba(0,230,118,0.15); color: #69f0ae; }
+    .tag.negative  { background: rgba(255,23,68,0.15);  color: #ff5252; }
+    .tag.neutral   { background: rgba(255,214,0,0.15);  color: #ffd600; }
+    .tag.irony     { background: rgba(255,214,0,0.2);   color: #ffd600; }
+    .tag.bot       { background: rgba(255,109,0,0.2);   color: #ff9100; }
+    .tag.severity  { background: rgba(124,77,255,0.2);  color: #b388ff; }
+
+    .more-note {
+      text-align: center;
+      font-size: 10px;
+      color: #757575;
+      padding: 6px 0 2px;
+    }
+
+    /* ── Dashboard link ──────────────────────────────────────────────────── */
+    .dashboard-link {
+      display: block;
+      text-align: center;
+      padding: 9px;
+      margin: 0 18px 12px;
+      background: rgba(124,77,255,0.1);
+      border: 1px solid rgba(124,77,255,0.25);
+      border-radius: 8px;
+      color: #b388ff;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.18s;
+    }
+    .dashboard-link:hover { background: rgba(124,77,255,0.22); }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(124,77,255,0.35); border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <span class="header-icon">🧠</span>
+    <h1>AI Review Intelligence</h1>
+    <span class="version">v2.0</span>
+  </div>
+
+  <!-- Not on Maps page -->
+  <div class="not-maps" id="notMaps" style="display:none">
+    <div class="icon">🗺️</div>
+    <p>
+      Navigate to a <b>Google Maps</b> place page,<br>
+      open the <b>Reviews tab</b>, then click this extension.
+    </p>
+    <p style="margin-top:12px">
+      <a href="https://www.google.com/maps" target="_blank">Open Google Maps →</a>
+    </p>
+  </div>
+
+  <!-- Place Info -->
+  <div class="place-info" id="placeInfo" style="display:none">
+    <div class="place-name" id="placeName">Loading…</div>
+    <div class="place-meta">
+      <span class="count" id="reviewCount">0</span> reviews visible on page
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls" id="controls" style="display:none">
+    <div class="slider-row">
+      <label>Max reviews:</label>
+      <input type="range" id="maxSlider" min="5" max="500" value="50" step="5">
+      <span class="val" id="maxVal">50</span>
+    </div>
+    <button class="analyze-btn" id="analyzeBtn">🚀 Analyze Reviews</button>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-section" id="progressSection">
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-label" id="progressLabel">
+      <span class="emoji">🕷️</span> Preparing…
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div class="error-box" id="errorBox"></div>
+
+  <!-- Results -->
+  <div class="results-section" id="resultsSection">
+    <div class="summary-cards" id="summaryCards"></div>
+
+    <!-- Sentiment bar -->
+    <div class="sent-bar-wrap">
+      <div class="sent-bar" id="sentimentBar"></div>
+      <div class="sent-bar-labels" id="sentimentBarLabels"></div>
+    </div>
+
+    <div class="severity-alert" id="severityAlert"></div>
+
+    <!-- Aspect breakdown -->
+    <div class="aspects-section" id="aspectsSection"></div>
+
+    <div class="review-list" id="reviewList"></div>
+  </div>
+
+  <!-- Dashboard link -->
+  <a class="dashboard-link" id="dashboardLink"
+     href="http://localhost:8501" target="_blank" style="display:none">
+    📊 Open Full Streamlit Dashboard
+  </a>
+
+  <script src="popup.js"></script>
+</body>
+</html>

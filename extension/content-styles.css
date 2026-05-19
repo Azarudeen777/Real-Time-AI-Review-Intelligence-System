@@ -1,0 +1,24 @@
+/* Minimal styles injected into Google Maps — just a toast notification */
+.ari-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 99999;
+  background: linear-gradient(135deg, #1a1a2e, #16213e);
+  color: #e0e0e0;
+  padding: 14px 20px;
+  border-radius: 12px;
+  border-left: 4px solid #7c4dff;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 13px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  animation: ari-slide-in 0.3s ease-out;
+  max-width: 340px;
+}
+.ari-toast.success { border-left-color: #00e676; }
+.ari-toast.error { border-left-color: #ff1744; }
+
+@keyframes ari-slide-in {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
